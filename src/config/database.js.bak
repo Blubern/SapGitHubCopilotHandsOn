@@ -1,0 +1,37 @@
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+  try {
+    const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/taskmanager';
+    
+    const conn = await mongoose.connect(mongoURI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
+    
+    // Handle connection events
+    mongoose.connection.on('error', (err) => {
+      console.error('MongoDB connection error:', err);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      console.log('MongoDB disconnected');
+    });
+
+    // Handle application termination
+    process.on('SIGINT', async () => {
+      await mongoose.connection.close();
+      console.log('MongoDB connection closed due to application termination');
+      process.exit(0);
+    });
+
+  } catch (error) {
+    console.error('Warning: Could not connect to MongoDB:', error.message);
+    console.log('Server will start without database connection. Install and start MongoDB to use task endpoints.');
+    console.log('You can still access the API documentation at /api-docs');
+  }
+};
+
+module.exports = connectDB;
